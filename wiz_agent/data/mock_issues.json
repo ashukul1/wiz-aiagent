@@ -1,0 +1,149 @@
+[
+  {
+    "id": "iss-7f3a1c",
+    "status": "OPEN",
+    "severity": "CRITICAL",
+    "type": "TOXIC_COMBINATION",
+    "createdAt": "2026-12-10T14:22:00Z",
+    "sourceRule": {
+      "name": "Publicly exposed Azure OpenAI deployment with key-based auth enabled",
+      "category": "AI_SECURITY",
+      "remediation": "Disable public network access on the Azure OpenAI resource, switch to Entra ID authentication, and rotate both API keys."
+    },
+    "project": "ml-platform",
+    "entitySnapshot": {
+      "name": "aoai-prod-eastus",
+      "type": "AI_SERVICE",
+      "cloudPlatform": "Azure",
+      "region": "eastus",
+      "tags": {"owner": "priya.shah@example.com", "env": "prod"}
+    },
+    "evidence": "Endpoint reachable from 0.0.0.0/0; local auth (API keys) enabled; keys last rotated 412 days ago."
+  },
+  {
+    "id": "iss-2b9e44",
+    "status": "OPEN",
+    "severity": "HIGH",
+    "type": "SECRET",
+    "createdAt": "2026-12-11T09:05:00Z",
+    "sourceRule": {
+      "name": "Hugging Face access token found in container image layer",
+      "category": "AI_SECURITY",
+      "remediation": "Revoke the token in Hugging Face, rebuild the image without the secret, and load tokens at runtime from a secrets manager."
+    },
+    "project": "recsys",
+    "entitySnapshot": {
+      "name": "registry.example.com/recsys/embedder:1.8.2",
+      "type": "CONTAINER_IMAGE",
+      "cloudPlatform": "AWS",
+      "region": "us-east-1",
+      "tags": {"owner": "marco.diaz@example.com"}
+    },
+    "evidence": "Token with write scope found in /root/.cache/huggingface/token (layer 7). Image is running in 3 pods."
+  },
+  {
+    "id": "iss-c41d90",
+    "status": "OPEN",
+    "severity": "HIGH",
+    "type": "CLOUD_CONFIGURATION",
+    "createdAt": "2026-12-12T17:40:00Z",
+    "sourceRule": {
+      "name": "SageMaker notebook instance with root access and direct internet access",
+      "category": "AI_SECURITY",
+      "remediation": "Disable root access and direct internet access on the notebook instance; route traffic through a VPC with egress controls."
+    },
+    "project": "research",
+    "entitySnapshot": {
+      "name": "nb-llm-finetune-01",
+      "type": "AI_NOTEBOOK",
+      "cloudPlatform": "AWS",
+      "region": "us-west-2",
+      "tags": {"env": "dev"}
+    },
+    "evidence": "RootAccess=Enabled, DirectInternetAccess=Enabled. Attached role can read s3://training-data-pii."
+  },
+  {
+    "id": "iss-91aa07",
+    "status": "OPEN",
+    "severity": "CRITICAL",
+    "type": "TOXIC_COMBINATION",
+    "createdAt": "2026-12-13T08:12:00Z",
+    "sourceRule": {
+      "name": "LLM agent workload with admin-equivalent IAM role and public ingress",
+      "category": "AI_SECURITY",
+      "remediation": "Scope the IAM role to least privilege (only the actions the agent's tools need) and put the service behind authenticated ingress."
+    },
+    "project": "support-bot",
+    "entitySnapshot": {
+      "name": "support-agent-svc",
+      "type": "KUBERNETES_DEPLOYMENT",
+      "cloudPlatform": "AWS",
+      "region": "us-east-1",
+      "tags": {"owner": "jordan.lee@example.com", "team": "cx-eng"}
+    },
+    "evidence": "Pod service account maps to role with iam:*, s3:*. Ingress exposes /chat without auth. Prompt-injection could pivot to account takeover."
+  },
+  {
+    "id": "iss-55f210",
+    "status": "OPEN",
+    "severity": "MEDIUM",
+    "type": "CLOUD_CONFIGURATION",
+    "createdAt": "2026-12-09T11:00:00Z",
+    "sourceRule": {
+      "name": "Bedrock model invocation logging disabled",
+      "category": "AI_SECURITY",
+      "remediation": "Enable model invocation logging to CloudWatch or S3."
+    },
+    "project": "ml-platform",
+    "entitySnapshot": {
+      "name": "bedrock-us-east-1",
+      "type": "AI_SERVICE",
+      "cloudPlatform": "AWS",
+      "region": "us-east-1",
+      "tags": {"owner": "priya.shah@example.com"}
+    },
+    "evidence": "No logging configuration found for account 1234-5678-9012."
+  },
+  {
+    "id": "iss-0d7c3e",
+    "status": "RESOLVED",
+    "severity": "HIGH",
+    "type": "CLOUD_CONFIGURATION",
+    "createdAt": "2026-12-01T10:30:00Z",
+    "sourceRule": {
+      "name": "Vertex AI endpoint allows unauthenticated invocation",
+      "category": "AI_SECURITY",
+      "remediation": "Remove allUsers from the endpoint's IAM policy."
+    },
+    "project": "search",
+    "entitySnapshot": {
+      "name": "vertex-rerank-endpoint",
+      "type": "AI_SERVICE",
+      "cloudPlatform": "GCP",
+      "region": "us-central1",
+      "tags": {"owner": "sam.okafor@example.com"}
+    },
+    "evidence": "Resolved 2026-12-03."
+  },
+  {
+    "id": "iss-e8b532",
+    "status": "OPEN",
+    "severity": "HIGH",
+    "type": "CLOUD_CONFIGURATION",
+    "createdAt": "2026-12-12T21:15:00Z",
+    "sourceRule": {
+      "name": "S3 bucket with public read access",
+      "category": "DATA_SECURITY",
+      "remediation": "Enable S3 Block Public Access on the bucket."
+    },
+    "project": "marketing",
+    "entitySnapshot": {
+      "name": "mkt-assets-public",
+      "type": "BUCKET",
+      "cloudPlatform": "AWS",
+      "region": "us-east-1",
+      "tags": {"owner": "dana.kim@example.com"}
+    },
+    "evidence": "Bucket policy grants s3:GetObject to *."
+  }
+]
